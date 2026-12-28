@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#18794e">
+<meta name="description" content="Control de productos, inventario, ventas y gastos de Mi Bodega.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Mi Bodega</title>
+<style>
+:root{--green:#18794e;--green2:#e9f5ee;--ink:#17231c;--muted:#68766e;--line:#e1e9e3;--bg:#f5f8f5;--white:#fff;--red:#b42318;--amber:#946200}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:82px}
+header{background:var(--green);color:white;padding:18px 16px 16px;position:sticky;top:0;z-index:5;box-shadow:0 2px 8px #1234}
+header .top{display:flex;justify-content:space-between;align-items:center;gap:10px}header h1{font-size:21px;margin:0;font-weight:800}header small{opacity:.86}
+main{max-width:760px;margin:auto;padding:16px}.page{display:none}.page.active{display:block}
+h2{font-size:20px;margin:4px 0 14px}.sub{color:var(--muted);font-size:13px;margin-top:-8px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{background:white;border:1px solid var(--line);border-radius:15px;padding:14px;box-shadow:0 1px 2px #10201008}.metric small{color:var(--muted);display:block}.metric strong{font-size:22px;display:block;margin-top:5px}.metric .ico{font-size:21px}
+.panel{background:white;border:1px solid var(--line);border-radius:15px;padding:14px;margin:12px 0}.panel h3{margin:0 0 12px;font-size:16px}
+label{font-size:13px;font-weight:650;display:block;margin:10px 0 5px}input,select,textarea{width:100%;padding:12px;border:1px solid #ccd8cf;border-radius:10px;background:white;font:inherit;color:var(--ink);min-height:44px}input:focus,select:focus{outline:2px solid #8ac5a2;border-color:var(--green)}
+.row{display:flex;gap:9px}.row>*{flex:1;min-width:0}
+button{border:0;border-radius:10px;padding:11px 14px;background:var(--green);color:white;font:700 14px system-ui;cursor:pointer;min-height:42px}button.secondary{background:var(--green2);color:var(--green)}button.danger{background:#fff0ef;color:var(--red)}button.ghost{background:transparent;color:var(--green);padding:7px}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.actions button{flex:1}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:7px 3px max(7px,env(safe-area-inset-bottom));z-index:8}
+nav button{background:transparent;color:#637168;min-height:55px;padding:5px 4px;flex:1;font-size:11px;border-radius:9px}nav button span{display:block;font-size:20px;margin-bottom:2px}nav button.active{background:var(--green2);color:var(--green)}
+.item{border-bottom:1px solid var(--line);padding:11px 0}.item:last-child{border:0}.itemtop{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.item strong{display:block}.muted{color:var(--muted);font-size:12px}.pill{font-size:11px;border-radius:20px;padding:4px 8px;background:var(--green2);color:var(--green);white-space:nowrap}.pill.low{background:#fff3d8;color:var(--amber)}.pill.out{background:#ffedeb;color:var(--red)}
+.empty{text-align:center;color:var(--muted);padding:22px 8px}.total{display:flex;justify-content:space-between;font-weight:800;font-size:18px;padding:12px 0}
+.notice{background:#fff8e6;border:1px solid #f0dfa9;padding:11px;border-radius:10px;color:#745500;font-size:12px;margin:12px 0}
+.search{margin-bottom:8px}.hidden{display:none!important}
+@media(min-width:600px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.twocol{display:grid;grid-template-columns:1fr 1fr;gap:12px}}
+</style>
+</head>
+<body>
+<header><div class="top"><div><h1>🌿 Mi Bodega</h1><small>Control sencillo de tu negocio</small></div><div id="date" style="font-size:12px;text-align:right"></div></div></header>
+<main>
+<section id="home" class="page active">
+<h2>Resumen</h2><p class="sub">Así va tu negocio.</p>
+<div class="grid">
+<div class="card metric"><span class="ico">📦</span><small>Productos</small><strong id="mProducts">0</strong></div>
+<div class="card metric"><span class="ico">🧺</span><small>Unidades en stock</small><strong id="mStock">0</strong></div>
+<div class="card metric"><span class="ico">💵</span><small>Ventas de hoy</small><strong id="mSales">S/ 0.00</strong></div>
+<div class="card metric"><span class="ico">📈</span><small>Ganancia estimada hoy</small><strong id="mProfit">S/ 0.00</strong></div>
+</div>
+<div class="panel"><h3>⚠️ Productos con poco stock</h3><div id="lowList" class="muted">No hay alertas.</div></div>
+<div class="notice">Tus datos se guardan en el almacenamiento de este navegador en este celular. Haz copias de seguridad periódicas desde Reportes.</div>
+</section>
+
+<section id="products" class="page">
+<h2>Productos</h2><p class="sub">Registra y administra tu mercadería.</p>
+<div class="panel">
+<h3 id="productFormTitle">Agregar producto</h3>
+<input id="pId" type="hidden">
+<label>Nombre del producto</label><input id="pName" placeholder="Ej. Arroz extra">
+<div class="row"><div><label>Categoría</label><input id="pCategory" placeholder="Alimentos"></div><div><label>Se vende por</label><select id="pUnit"><option value="unidad">Unidad</option><option value="kg">Kilogramo (kg)</option><option value="g">Gramo (g)</option><option value="paquete">Paquete</option><option value="caja">Caja</option><option value="litro">Litro</option></select></div></div>
+<div class="row"><div><label>Precio de compra (S/)</label><input id="pCost" type="number" min="0" step="0.01" placeholder="0.00"></div><div><label>Precio de venta (S/)</label><input id="pPrice" type="number" min="0" step="0.01" placeholder="0.00"></div></div>
+<div class="row"><div><label>Stock inicial</label><input id="pStock" type="number" min="0" step="0.001" placeholder="0"></div><div><label>Stock mínimo</label><input id="pMin" type="number" min="0" step="0.001" placeholder="3"></div></div>
+<div class="actions"><button id="saveProduct">Guardar producto</button><button class="secondary" id="cancelEdit">Limpiar</button></div>
+</div>
+<input class="search" id="productSearch" placeholder="🔎 Buscar producto...">
+<div class="panel"><h3>Inventario de productos</h3><div id="productList" class="empty">Aún no hay productos registrados.</div></div>
+</section>
+
+<section id="sales" class="page">
+<h2>Nueva venta</h2><p class="sub">Agrega productos y registra el cobro.</p>
+<div class="panel"><label>Buscar producto</label><input id="saleSearch" placeholder="Escribe el nombre del producto"><div id="saleMatches"></div></div>
+<div class="panel"><h3>🛒 Detalle de venta</h3><div id="cartList" class="empty">Todavía no agregas productos.</div><div class="total"><span>Total</span><span id="cartTotal">S/ 0.00</span></div><label>Método de pago</label><select id="payMethod"><option>Efectivo</option><option>Yape</option><option>Plin</option><option>Tarjeta</option><option>Otro</option></select><button id="finishSale" style="width:100%">Registrar venta</button></div>
+<div class="panel"><h3>Ventas recientes</h3><div id="recentSales" class="muted">Aún no hay ventas.</div></div>
+</section>
+
+<section id="stock" class="page">
+<h2>Movimientos de inventario</h2><p class="sub">Registra compras y ajustes de mercadería.</p>
+<div class="panel"><h3>Entrada de mercadería</h3><label>Producto</label><select id="inProduct"></select><div class="row"><div><label>Cantidad que ingresa</label><input id="inQty" type="number" min="0.001" step="0.001" placeholder="0"></div><div><label>Costo unitario nuevo (opcional)</label><input id="inCost" type="number" min="0" step="0.01" placeholder="Sin cambio"></div></div><button id="addStock" style="width:100%;margin-top:12px">Registrar entrada</button></div>
+<div class="panel"><h3>Salida o ajuste</h3><label>Producto</label><select id="outProduct"></select><label>Cantidad que sale</label><input id="outQty" type="number" min="0.001" step="0.001" placeholder="0"><label>Motivo</label><select id="outReason"><option>Merma / producto dañado</option><option>Consumo propio</option><option>Ajuste de inventario</option></select><button id="removeStock" class="secondary" style="width:100%;margin-top:12px">Registrar salida</button></div>
+<div class="panel"><h3>Últimos movimientos</h3><div id="movementList" class="muted">Sin movimientos.</div></div>
+</section>
+
+<section id="reports" class="page">
+<h2>Reportes y control</h2><p class="sub">Consulta el movimiento de tu bodega.</p>
+<div class="grid">
+<div class="card metric"><small>Ventas acumuladas</small><strong id="rSales">S/ 0.00</strong></div>
+<div class="card metric"><small>Ganancia estimada</small><strong id="rProfit">S/ 0.00</strong></div>
+<div class="card metric"><small>Valor de inventario (costo)</small><strong id="rInventory">S/ 0.00</strong></div>
+<div class="card metric"><small>Gastos registrados</small><strong id="rExpenses">S/ 0.00</strong></div>
+</div>
+<div class="panel"><h3>Registrar gasto</h3><label>Descripción</label><input id="expenseName" placeholder="Ej. Pago de luz"><label>Monto (S/)</label><input id="expenseAmount" type="number" min="0" step="0.01" placeholder="0.00"><button id="addExpense" style="width:100%;margin-top:10px">Guardar gasto</button><div id="expenseList"></div></div>
+<div class="panel"><h3>Respaldo de información</h3><p class="muted">Descarga un archivo con tus productos, ventas, movimientos y gastos. Guárdalo en un lugar seguro.</p><div class="actions"><button id="backup">Exportar respaldo</button><button class="secondary" id="restoreBtn">Importar respaldo</button></div><input id="restoreFile" type="file" accept="application/json" class="hidden"></div>
+<div class="panel"><h3>Historial de ventas</h3><div id="allSales" class="muted">Sin ventas registradas.</div></div>
+</section>
+</main>
+<nav>
+<button class="active" data-page="home"><span>⌂</span>Inicio</button>
+<button data-page="products"><span>📦</span>Productos</button>
+<button data-page="sales"><span>🛒</span>Ventas</button>
+<button data-page="stock"><span>↕️</span>Inventario</button>
+<button data-page="reports"><span>📊</span>Reportes</button>
+</nav>
+<script>
+const KEY='mi_bodega_data_v1';
+let db=load(),cart=[];
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{products:[],sales:[],moves:[],expenses:[]}}catch(e){return {products:[],sales:[],moves:[],expenses:[]}}}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+const money=n=>'S/ '+Number(n||0).toFixed(2);
+const num=(id)=>Number(document.getElementById(id).value);
+const el=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtQty=n=>Number(n).toLocaleString('es-PE',{maximumFractionDigits:3});
+function today(){return new Date().toLocaleDateString('en-CA')}
+function dateLabel(s){return new Date(s).toLocaleString('es-PE',{dateStyle:'short',timeStyle:'short'})}
+el('date').textContent=new Date().toLocaleDateString('es-PE',{weekday:'short',day:'numeric',month:'short'});
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));el(b.dataset.page).classList.add('active');render()}));
+function clearProduct(){['pId','pName','pCategory','pCost','pPrice','pStock','pMin'].forEach(x=>el(x).value='');el('pUnit').value='unidad';el('productFormTitle').textContent='Agregar producto'}
+el('cancelEdit').onclick=clearProduct;
+el('saveProduct').onclick=()=>{
+ const name=el('pName').value.trim(),cost=num('pCost'),price=num('pPrice'),stock=num('pStock'),min=num('pMin');
+ if(!name||el('pCost').value===''||el('pPrice').value===''||el('pStock').value===''||el('pMin').value===''||[cost,price,stock,min].some(x=>!Number.isFinite(x)||x<0)){alert('Completa los campos con valores válidos.');return}
+ const id=el('pId').value;
+ if(id){let p=db.products.find(x=>x.id===id);if(p){p.name=name;p.category=el('pCategory').value.trim()||'Otros';p.unit=el('pUnit').value;p.cost=cost;p.price=price;p.stock=stock;p.min=min}}
+ else db.products.push({id:crypto.randomUUID(),name,category:el('pCategory').value.trim()||'Otros',unit:el('pUnit').value,cost,price,stock,min});
+ clearProduct();save();
+};
+function editProduct(id){let p=db.products.find(x=>x.id===id);if(!p)return;el('pId').value=p.id;el('pName').value=p.name;el('pCategory').value=p.category;el('pUnit').value=p.unit;el('pCost').value=p.cost;el('pPrice').value=p.price;el('pStock').value=p.stock;el('pMin').value=p.min;el('productFormTitle').textContent='Editar producto';window.scrollTo({top:0,behavior:'smooth'})}
+function deleteProduct(id){if(!confirm('¿Eliminar este producto? El historial de ventas se conserva.'))return;db.products=db.products.filter(p=>p.id!==id);save()}
+el('productSearch').oninput=renderProducts;
+function renderProducts(){let q=el('productSearch').value.toLowerCase();let list=db.products.filter(p=>p.name.toLowerCase().includes(q)||p.category.toLowerCase().includes(q));el('productList').innerHTML=list.length?list.map(p=>`<div class="item"><div class="itemtop"><div><strong>${esc(p.name)}</strong><div class="muted">${esc(p.category)} · ${esc(p.unit)} · Compra ${money(p.cost)} · Venta ${money(p.price)}</div></div><span class="pill ${p.stock<=0?'out':p.stock<=p.min?'low':''}">${p.stock<=0?'Agotado':p.stock<=p.min?'Stock bajo':'Disponible'}</span></div><div class="itemtop" style="margin-top:7px"><span class="muted">Stock: ${fmtQty(p.stock)} ${esc(p.unit)}</span><span><button class="ghost" onclick="editProduct('${p.id}')">Editar</button><button class="ghost" onclick="deleteProduct('${p.id}')">Eliminar</button></span></div></div>`).join(''):'<div class="empty">No se encontraron productos.</div>'}
+el('saleSearch').oninput=renderMatches;
+function renderMatches(){let q=el('saleSearch').value.toLowerCase();let found=db.products.filter(p=>p.name.toLowerCase().includes(q)&&q&&p.stock>0).slice(0,8);el('saleMatches').innerHTML=found.map(p=>`<div class="item itemtop"><div><strong>${esc(p.name)}</strong><div class="muted">${money(p.price)} / ${esc(p.unit)} · Stock ${fmtQty(p.stock)}</div></div><button onclick="addCart('${p.id}')">Agregar</button></div>`).join('')}
+function addCart(id){let p=db.products.find(x=>x.id===id);if(!p)return;let c=cart.find(x=>x.id===id);if(c){if(c.qty+1>p.stock){alert('No hay suficiente stock.');return}c.qty++}else cart.push({id,qty:1});renderCart()}
+function changeCart(id,delta){let c=cart.find(x=>x.id===id),p=db.products.find(x=>x.id===id);if(!c||!p)return;c.qty=Math.round((c.qty+delta)*1000)/1000;if(c.qty<=0)cart=cart.filter(x=>x.id!==id);else if(c.qty>p.stock){c.qty=p.stock;alert('Cantidad ajustada al stock disponible.')}renderCart()}
+function renderCart(){el('cartList').innerHTML=cart.length?cart.map(c=>{let p=db.products.find(x=>x.id===c.id);return p?`<div class="item"><div class="itemtop"><div><strong>${esc(p.name)}</strong><div class="muted">${money(p.price)} × ${fmtQty(c.qty)} ${esc(p.unit)}</div></div><strong>${money(p.price*c.qty)}</strong></div><div class="actions"><button class="secondary" onclick="changeCart('${p.id}',-1)">−</button><button class="secondary" onclick="changeCart('${p.id}',1)">+</button><button class="danger" onclick="cart=cart.filter(x=>x.id!=='${p.id}');renderCart()">Quitar</button></div></div>`:''}).join(''):'<div class="empty">Todavía no agregas productos.</div>';el('cartTotal').textContent=money(cart.reduce((s,c)=>{let p=db.products.find(x=>x.id===c.id);return s+(p?p.price*c.qty:0)},0))}
+el('finishSale').onclick=()=>{if(!cart.length){alert('Agrega al menos un producto.');return}for(let c of cart){let p=db.products.find(x=>x.id===c.id);if(!p||c.qty>p.stock){alert('Revisa el stock de los productos.');return}}let items=cart.map(c=>{let p=db.products.find(x=>x.id===c.id);p.stock=Math.round((p.stock-c.qty)*1000)/1000;return {name:p.name,unit:p.unit,qty:c.qty,price:p.price,cost:p.cost,subtotal:p.price*c.qty,profit:(p.price-p.cost)*c.qty}});let sale={id:crypto.randomUUID(),date:new Date().toISOString(),day:today(),method:el('payMethod').value,items,total:items.reduce((s,x)=>s+x.subtotal,0),profit:items.reduce((s,x)=>s+x.profit,0)};db.sales.unshift(sale);db.moves.unshift({date:sale.date,type:'Venta',detail:items.map(x=>x.name+' × '+x.qty).join(', ')});cart=[];el('saleSearch').value='';renderCart();save();alert('Venta registrada correctamente.')};
+el('addStock').onclick=()=>{let p=db.products.find(x=>x.id===el('inProduct').value),qty=num('inQty');if(!p||!Number.isFinite(qty)||qty<=0){alert('Selecciona un producto e indica una cantidad válida.');return}p.stock=Math.round((p.stock+qty)*1000)/1000;if(el('inCost').value!==''&&num('inCost')>=0)p.cost=num('inCost');db.moves.unshift({date:new Date().toISOString(),type:'Entrada',detail:p.name+' +'+fmtQty(qty)+' '+p.unit});el('inQty').value='';el('inCost').value='';save()};
+el('removeStock').onclick=()=>{let p=db.products.find(x=>x.id===el('outProduct').value),qty=num('outQty');if(!p||!Number.isFinite(qty)||qty<=0||qty>p.stock){alert('Verifica el producto y la cantidad.');return}p.stock=Math.round((p.stock-qty)*1000)/1000;db.moves.unshift({date:new Date().toISOString(),type:'Salida',detail:p.name+' −'+fmtQty(qty)+' · '+el('outReason').value});el('outQty').value='';save()};
+el('addExpense').onclick=()=>{let name=el('expenseName').value.trim(),amount=num('expenseAmount');if(!name||el('expenseAmount').value===''||!Number.isFinite(amount)||amount<=0){alert('Completa la descripción y un monto válido.');return}db.expenses.unshift({name,amount,date:new Date().toISOString()});el('expenseName').value='';el('expenseAmount').value='';save()};
+function render(){let todaySales=db.sales.filter(s=>s.day===today());el('mProducts').textContent=db.products.length;el('mStock').textContent=fmtQty(db.products.reduce((s,p)=>s+p.stock,0));el('mSales').textContent=money(todaySales.reduce((s,x)=>s+x.total,0));el('mProfit').textContent=money(todaySales.reduce((s,x)=>s+x.profit,0));let low=db.products.filter(p=>p.stock<=p.min);el('lowList').innerHTML=low.length?low.map(p=>`<div class="itemtop item"><span>${esc(p.name)}</span><span class="pill ${p.stock<=0?'out':'low'}">${fmtQty(p.stock)} ${esc(p.unit)}</span></div>`).join(''):'No hay alertas de stock.';
+renderProducts();renderMatches();renderCart();
+let opts=db.products.map(p=>`<option value="${p.id}">${esc(p.name)} (stock: ${fmtQty(p.stock)} ${esc(p.unit)})</option>`).join('');el('inProduct').innerHTML=opts||'<option value="">Registra productos primero</option>';el('outProduct').innerHTML=opts||'<option value="">Registra productos primero</option>';
+el('movementList').innerHTML=db.moves.length?db.moves.slice(0,12).map(m=>`<div class="item"><strong>${esc(m.type)}</strong><div>${esc(m.detail)}</div><div class="muted">${dateLabel(m.date)}</div></div>`).join(''):'Sin movimientos.';
+let salesTotal=db.sales.reduce((s,x)=>s+x.total,0),profit=db.sales.reduce((s,x)=>s+x.profit,0),inventory=db.products.reduce((s,p)=>s+p.cost*p.stock,0),expenses=db.expenses.reduce((s,x)=>s+x.amount,0);
+el('rSales').textContent=money(salesTotal);el('rProfit').textContent=money(profit-expenses);el('rInventory').textContent=money(inventory);el('rExpenses').textContent=money(expenses);
+el('recentSales').innerHTML=db.sales.slice(0,5).map(s=>`<div class="item"><strong>${money(s.total)} · ${esc(s.method)}</strong><div class="muted">${dateLabel(s.date)} · ${s.items.length} línea(s)</div></div>`).join('')||'Aún no hay ventas.';
+el('allSales').innerHTML=db.sales.length?db.sales.map(s=>`<div class="item"><div class="itemtop"><strong>${dateLabel(s.date)}</strong><strong>${money(s.total)}</strong></div><div class="muted">${esc(s.method)} · ${s.items.map(i=>esc(i.name)+' × '+fmtQty(i.qty)).join(', ')}</div></div>`).join(''):'Sin ventas registradas.';
+el('expenseList').innerHTML=db.expenses.slice(0,5).map(x=>`<div class="item itemtop"><span>${esc(x.name)}<span class="muted" style="display:block">${dateLabel(x.date)}</span></span><strong>${money(x.amount)}</strong></div>`).join('');
+}
+el('backup').onclick=()=>{let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='respaldo-mi-bodega-'+today()+'.json';a.click();URL.revokeObjectURL(url)};
+el('restoreBtn').onclick=()=>el('restoreFile').click();
+el('restoreFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let d=JSON.parse(await f.text());if(!Array.isArray(d.products)||!Array.isArray(d.sales)||!Array.isArray(d.moves)||!Array.isArray(d.expenses))throw Error();if(!confirm('Importar reemplazará los datos actuales. ¿Deseas continuar?'))return;db=d;save();alert('Respaldo importado.')}catch(err){alert('El archivo no parece ser un respaldo válido de Mi Bodega.')}e.target.value=''};
+render();
+</script>
+<script>
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+}
+</script>
+</body></html>
