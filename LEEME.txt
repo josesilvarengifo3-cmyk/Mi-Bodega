@@ -1,19 +1,14 @@
-MI BODEGA — paquete instalable (PWA)
+MI BODEGA 3.0 - PUBLICACION
 
-Contenido:
-- index.html: aplicación.
-- manifest.webmanifest: datos de instalación.
-- sw.js: caché de archivos para apertura sin conexión después de la primera carga.
-- icon-192.png e icon-512.png: iconos.
+Sube estos archivos directamente a la raiz del repositorio GitHub Pages, reemplazando los existentes cuando GitHub lo solicite:
+- index.html
+- manifest.webmanifest
+- sw.js
+- icon-192.png
+- icon-512.png
 
-Cómo instalar:
-1. Publica TODOS estos archivos en un sitio HTTPS (por ejemplo, un hosting estático).
-2. Abre la dirección HTTPS en Chrome desde Android.
-3. En el menú de Chrome elige "Instalar aplicación" o "Añadir a pantalla principal".
-4. Abre Mi Bodega desde el icono.
+No borres el repositorio ni cambies el nombre del repositorio.
 
-Importante:
-- No se instala como APK; es una aplicación web instalable (PWA).
-- El service worker y la instalación requieren HTTPS (o localhost); abrir index.html como archivo no habilita la instalación ni el modo offline de la PWA.
-- Los datos de inventario se guardan en el almacenamiento local del navegador de ese dispositivo. No borres los datos del sitio y exporta respaldos periódicamente.
-- Esta versión no sincroniza datos entre dispositivos.
+La aplicacion conserva la misma clave de almacenamiento local (mi_bodega_data_v1) para mantener los datos existentes en el mismo navegador/dispositivo. Aun asi, antes de actualizar, exporta un respaldo desde la app. No borres los datos del navegador ni desinstales la PWA durante la actualizacion.
+
+Despues de subir los archivos, abre la app con internet y recarga. Si sigue apareciendo la version anterior, cierra la app, abre el enlace en Chrome y recarga; el nuevo service worker actualiza la cache. Verifica los datos y crea un respaldo.
