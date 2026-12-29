@@ -1,14 +1,12 @@
-MI BODEGA 3.0 - PUBLICACION
+MI BODEGA - ARCHIVOS PARA GITHUB PAGES
 
-Sube estos archivos directamente a la raiz del repositorio GitHub Pages, reemplazando los existentes cuando GitHub lo solicite:
+Sube TODOS estos archivos a la raíz de tu repositorio:
 - index.html
 - manifest.webmanifest
-- sw.js
 - icon-192.png
 - icon-512.png
+- sw.js
+- LEEME.txt
 
-No borres el repositorio ni cambies el nombre del repositorio.
-
-La aplicacion conserva la misma clave de almacenamiento local (mi_bodega_data_v1) para mantener los datos existentes en el mismo navegador/dispositivo. Aun asi, antes de actualizar, exporta un respaldo desde la app. No borres los datos del navegador ni desinstales la PWA durante la actualizacion.
-
-Despues de subir los archivos, abre la app con internet y recarga. Si sigue apareciendo la version anterior, cierra la app, abre el enlace en Chrome y recarga; el nuevo service worker actualiza la cache. Verifica los datos y crea un respaldo.
+No cambies el nombre index.html. Mantén GitHub Pages publicando desde la rama main y la carpeta / (root).
+La aplicación guarda información en el almacenamiento local del navegador. Exporta respaldos periódicamente desde Reportes.
