@@ -1,12 +1,1 @@
-MI BODEGA - ARCHIVOS PARA GITHUB PAGES
-
-Sube TODOS estos archivos a la raíz de tu repositorio:
-- index.html
-- manifest.webmanifest
-- icon-192.png
-- icon-512.png
-- sw.js
-- LEEME.txt
-
-No cambies el nombre index.html. Mantén GitHub Pages publicando desde la rama main y la carpeta / (root).
-La aplicación guarda información en el almacenamiento local del navegador. Exporta respaldos periódicamente desde Reportes.
+MI BODEGA - GITHUB PAGES\nSube todos estos archivos a la raíz del repositorio: index.html, icon-192.png, icon-512.png, manifest.webmanifest, sw.js y LEEME.txt.\nMantén GitHub Pages publicando desde main / (root). Exporta respaldos periódicamente desde Reportes.\n
