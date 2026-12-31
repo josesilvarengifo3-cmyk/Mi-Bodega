@@ -65,7 +65,20 @@ nav button{background:transparent;color:#637168;min-height:55px;padding:5px 7px;
 <section id="sales" class="page">
 <h2>Nueva venta</h2><p class="sub">Agrega productos y registra el cobro.</p>
 <div class="panel"><label>Buscar producto</label><input id="saleSearch" placeholder="Escribe el nombre del producto"><div id="saleMatches"></div></div>
-<div class="panel"><h3>🛒 Detalle de venta</h3><div id="cartList" class="empty">Todavía no agregas productos.</div><div class="total"><span>Total</span><span id="cartTotal">S/ 0.00</span></div><label>Método de pago</label><select id="payMethod"><option>Efectivo</option><option>Yape</option><option>Plin</option><option>Tarjeta</option><option>Otro</option></select><button id="finishSale" style="width:100%">Registrar venta</button></div>
+<div class="panel"><h3>🛒 Detalle de venta</h3><div id="cartList" class="empty">Todavía no agregas productos.</div><div class="total"><span>Total</span><span id="cartTotal">S/ 0.00</span></div><label>Método de pago</label>
+<select id="payMethod">
+  <option>Efectivo</option>
+  <option>Yape</option>
+  <option>Plin</option>
+  <option>Tarjeta</option>
+  <option>Fiado</option>
+  <option>Otro</option>
+</select>
+<div id="customerWrap" class="hidden">
+  <label>Nombre del cliente</label>
+  <input id="saleCustomer" placeholder="Ej. María Pérez">
+</div>
+<button id="finishSale" style="width:100%;margin-top:10px">Registrar venta</button></div>
 <div class="panel"><h3>Ventas recientes</h3><div id="recentSales" class="muted">Aún no hay ventas.</div></div>
 </section>
 
@@ -166,7 +179,7 @@ const fmtQty=n=>Number(n).toLocaleString('es-PE',{maximumFractionDigits:3});
 function today(){return new Date().toLocaleDateString('en-CA')}
 function dateLabel(s){return new Date(s).toLocaleString('es-PE',{dateStyle:'short',timeStyle:'short'})}
 el('date').textContent=new Date().toLocaleDateString('es-PE',{weekday:'short',day:'numeric',month:'short'});
-el('payMethod').addEventListener('change',()=>el('customerWrap').classList.toggle('hidden',el('payMethod').value!=='Fiado'));
+el('payMethod').addEventListener('change',()=>{const cw=el('customerWrap');if(cw)cw.classList.toggle('hidden',el('payMethod').value!=='Fiado');});
 document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));el(b.dataset.page).classList.add('active');render()}));
 function clearProduct(){['pId','pName','pCategory','pPrice','pStock','pMin'].forEach(x=>el(x).value='');el('pUnit').value='unidad';el('productFormTitle').textContent='Agregar producto'}
 el('cancelEdit').onclick=clearProduct;
